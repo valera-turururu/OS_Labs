@@ -57,21 +57,24 @@ static void *parallel(void *arg)
     return NULL;
 }
 
+static void invalid_number(void)
+{
+    dprintf(2, "Invalid integer\n");
+    _exit(2);
+}
+
 static int number(const char *s)
 {
     int neg = (*s == '-');
     if (neg) ++s;
-    if (!*s) goto invalid;
+    if (!*s) invalid_number();
     int64_t v = 0;
     while (*s) {
-        if (*s < '0' || *s > '9') goto invalid;
+        if (*s < '0' || *s > '9') invalid_number();
         v = 10 * v + (*s++ - '0');
-        if (v > (int64_t)INT_MAX + neg) goto invalid;
+        if (v > (int64_t)INT_MAX + neg) invalid_number();
     }
     return (int)(neg ? -v : v);
-invalid:
-    dprintf(2, "Invalid integer\n");
-    _exit(2);
 }
 
 static double milliseconds(void)
